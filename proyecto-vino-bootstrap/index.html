@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wine Quality Predictor - Bootstrap ML</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Lora', serif;
+            background-color: #f9f5f0;
+            color: #4a3f35;
+            line-height: 1.8;
+            background-image: 
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(218, 199, 178, 0.05) 2px, rgba(218, 199, 178, 0.05) 4px),
+                repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(218, 199, 178, 0.05) 2px, rgba(218, 199, 178, 0.05) 4px);
+        }
+
+        .ornament {
+            text-align: center;
+            font-size: 2em;
+            color: #8b7355;
+            margin: 20px 0;
+            letter-spacing: 10px;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            background: linear-gradient(to bottom, #f4ece4 0%, #ebe1d8 100%);
+            border: 3px solid #d4c4b0;
+            border-radius: 8px;
+            padding: 60px 40px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(139, 115, 85, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: repeating-linear-gradient(90deg, #8b7355 0px, #8b7355 20px, transparent 20px, transparent 40px);
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: repeating-linear-gradient(90deg, #8b7355 0px, #8b7355 20px, transparent 20px, transparent 40px);
+        }
+
+        header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5em;
+            font-weight: 900;
+            color: #6b5244;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 0px rgba(212, 196, 176, 0.5);
+            letter-spacing: 2px;
+        }
+
+        header .subtitle {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4em;
+            color: #8b7355;
+            font-style: italic;
+            margin-top: 10px;
+        }
+
+        .vintage-badge {
+            display: inline-block;
+            background: #8b7355;
+            color: #f9f5f0;
+            padding: 8px 20px;
+            margin: 5px;
+            border: 2px solid #6b5244;
+            font-family: 'Playfair Display', serif;
+            font-size: 0.85em;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .hero-section {
+            margin: 50px 0;
+            position: relative;
+        }
+
+        .hero-image {
+            width: 100%;
+            height: 450px;
+            border: 8px solid #d4c4b0;
+            border-radius: 4px;
+            box-shadow: 
+                0 0 0 2px #f9f5f0,
+                0 0 0 4px #d4c4b0,
+                0 15px 40px rgba(107, 82, 68, 0.2);
+            background: #ebe1d8;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: sepia(20%) contrast(95%);
+        }
+
+        .hero-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(ellipse at center, transparent 0%, rgba(249, 245, 240, 0.1) 100%);
+            pointer-events: none;
+        }
+
+        .section {
+            background: linear-gradient(to bottom, #fdfbf7 0%, #f7f2ed 100%);
+            padding: 50px 45px;
+            margin: 40px 0;
+            border: 3px solid #d4c4b0;
+            border-radius: 4px;
+            box-shadow: 
+                inset 0 1px 0 rgba(255, 255, 255, 0.8),
+                0 8px 20px rgba(139, 115, 85, 0.1);
+            position: relative;
+        }
+
+        .section::before {
+            content: '❦';
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #f9f5f0;
+            padding: 0 20px;
+            font-size: 1.8em;
+            color: #8b7355;
+        }
+
+        .section h2 {
+            font-family: 'Playfair Display', serif;
+            color: #6b5244;
+            font-size: 2.6em;
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: 700;
+            position: relative;
+            padding-bottom: 20px;
+        }
+
+        .section h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 2px;
+            background: #8b7355;
+        }
+
+        .decorative-line {
+            text-align: center;
+            margin: 30px 0;
+            font-size: 1.5em;
+            color: #8b7355;
+            letter-spacing: 8px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .feature-card {
+            background: #fdfbf7;
+            padding: 35px 25px;
+            border: 2px solid #d4c4b0;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(139, 115, 85, 0.08);
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            border: 1px solid #e8ddd0;
+            pointer-events: none;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(139, 115, 85, 0.15);
+            border-color: #8b7355;
+        }
+
+        .feature-card .icon {
+            font-size: 3.5em;
+            margin-bottom: 20px;
+            filter: sepia(40%);
+        }
+
+        .feature-card h3 {
+            font-family: 'Playfair Display', serif;
+            color: #6b5244;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .feature-card p {
+            color: #7a6a5a;
+            font-size: 0.95em;
+            line-height: 1.7;
+        }
+
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .gallery-frame {
+            border: 8px solid #d4c4b0;
+            padding: 12px;
+            background: #fdfbf7;
+            box-shadow: 
+                inset 0 0 0 1px #e8ddd0,
+                0 8px 20px rgba(139, 115, 85, 0.15);
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-frame:hover {
+            transform: scale(1.03);
+        }
+
+        .gallery-frame img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            filter: sepia(15%) contrast(95%);
+            display: block;
+        }
+
+        .gallery-caption {
+            text-align: center;
+            margin-top: 12px;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            color: #8b7355;
+            font-size: 0.95em;
+        }
+
+        .process-timeline {
+            position: relative;
+            padding: 40px 0;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: repeating-linear-gradient(
+                to bottom,
+                #8b7355 0px,
+                #8b7355 10px,
+                transparent 10px,
+                transparent 20px
+            );
+            transform: translateX(-50%);
+        }
+
+        .timeline-item {
+            display: flex;
+            align-items: center;
+            margin: 30px 0;
+            position: relative;
+        }
+
+        .timeline-item:nth-child(odd) {
+            flex-direction: row;
+        }
+
+        .timeline-item:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+
+        .timeline-content {
+            flex: 1;
+            padding: 25px;
+            background: #fdfbf7;
+            border: 2px solid #d4c4b0;
+            margin: 0 30px;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(139, 115, 85, 0.1);
+        }
+
+        .timeline-number {
+            width: 60px;
+            height: 60px;
+            background: #8b7355;
+            color: #f9f5f0;
+            border: 3px solid #f9f5f0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8em;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(139, 115, 85, 0.3);
+            z-index: 2;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        .metric-box {
+            background: linear-gradient(135deg, #8b7355 0%, #6b5244 100%);
+            color: #f9f5f0;
+            padding: 35px 25px;
+            text-align: center;
+            border: 3px solid #6b5244;
+            position: relative;
+            box-shadow: 0 6px 18px rgba(107, 82, 68, 0.3);
+        }
+
+        .metric-box::before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
+            border: 1px solid rgba(249, 245, 240, 0.3);
+        }
+
+        .metric-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .metric-label {
+            font-size: 1em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.95;
+        }
+
+        .vintage-button {
+            display: inline-block;
+            background: #8b7355;
+            color: #f9f5f0;
+            padding: 18px 40px;
+            margin: 10px;
+            border: 3px solid #6b5244;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1em;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 18px rgba(107, 82, 68, 0.3);
+            position: relative;
+        }
+
+        .vintage-button::before {
+            content: '';
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            right: 6px;
+            bottom: 6px;
+            border: 1px solid rgba(249, 245, 240, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .vintage-button:hover {
+            background: #6b5244;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(107, 82, 68, 0.4);
+        }
+
+        footer {
+            background: linear-gradient(to bottom, #6b5244 0%, #4a3f35 100%);
+            color: #f9f5f0;
+            padding: 60px 40px 30px;
+            margin-top: 80px;
+            border-top: 5px solid #8b7355;
+            position: relative;
+        }
+
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: repeating-linear-gradient(90deg, #8b7355 0px, #8b7355 30px, transparent 30px, transparent 60px);
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 50px;
+            margin-bottom: 40px;
+        }
+
+        .footer-section h3 {
+            font-family: 'Playfair Display', serif;
+            color: #d4c4b0;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #8b7355;
+            padding-bottom: 10px;
+        }
+
+        .footer-section p,
+        .footer-section a {
+            color: #e8ddd0;
+            text-decoration: none;
+            display: block;
+            margin: 10px 0;
+            transition: color 0.3s ease;
+        }
+
+        .footer-section a:hover {
+            color: #d4c4b0;
+            padding-left: 5px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 15px 0;
+            padding: 10px;
+            background: rgba(249, 245, 240, 0.05);
+            border-left: 3px solid #8b7355;
+        }
+
+        .contact-icon {
+            font-size: 1.3em;
+            color: #d4c4b0;
+        }
+
+        .team-member {
+            background: rgba(249, 245, 240, 0.08);
+            padding: 20px;
+            margin: 15px 0;
+            border: 2px solid rgba(139, 115, 85, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .team-member:hover {
+            background: rgba(249, 245, 240, 0.12);
+            border-color: #8b7355;
+        }
+
+        .team-member strong {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1em;
+            color: #d4c4b0;
+        }
+
+        .footer-ornament {
+            text-align: center;
+            margin: 30px 0;
+            font-size: 2em;
+            color: #8b7355;
+            letter-spacing: 15px;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 2px solid rgba(139, 115, 85, 0.5);
+            color: #b8a894;
+        }
+
+        .footer-bottom p {
+            margin: 8px 0;
+            font-size: 0.95em;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2.2em;
+            }
+
+            .section {
+                padding: 35px 25px;
+            }
+
+            .timeline-line {
+                display: none;
+            }
+
+            .timeline-item,
+            .timeline-item:nth-child(even) {
+                flex-direction: column !important;
+            }
+
+            .timeline-content {
+                margin: 15px 0 !important;
+            }
+
+            .feature-grid,
+            .image-gallery {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .paper-texture {
+            position: relative;
+        }
+
+        .paper-texture::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAMAAAADCAYAAABWKLW/AAAAIElEQVQIW2NkYGD4z8DAwMgABXABIwNUwMgwqoCBAQAGpAEDFfLjmAAAAABJRU5ErkJggg==');
+            opacity: 0.03;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="paper-texture">
+            <div class="ornament">❦ ❦ ❦</div>
+            <h1>Wine Quality Predictor</h1>
+            <p class="subtitle">Predicción de Calidad mediante Bootstrap & Random Forest</p>
+            <div class="ornament">❦ ❦ ❦</div>
+            <div style="margin-top: 20px;">
+                <span class="vintage-badge">Machine Learning</span>
+                <span class="vintage-badge">Estadística</span>
+                <span class="vintage-badge">Bootstrap</span>
+            </div>
+        </header>
+
+        <!-- Imagen Hero Principal -->
+        <div class="hero-section">
+            <div class="hero-image">
+                <img src="vino_hero.png" alt="Wine Quality Analysis">
+            </div>
+        </div>
+
+        <!-- Sección Sobre el Proyecto -->
+        <div class="section paper-texture">
+            <h2>Sobre el Proyecto</h2>
+            <div class="decorative-line">· · · · ·</div>
+            <p style="font-size: 1.15em; text-align: justify; margin: 30px 0; line-height: 2;">
+                Este proyecto académico representa la <strong>culminación de un semestre</strong> de estudio profundo 
+                en <em>Estadística Computacional</em>. Implementamos una metodología innovadora que combina el poder 
+                predictivo del <strong>Random Forest</strong> con la robustez estadística del <strong>método Bootstrap</strong>, 
+                permitiendo no solo predecir la calidad de vinos con alta precisión, sino también <strong>cuantificar 
+                la incertidumbre</strong> inherente a cada predicción mediante intervalos de confianza calibrados.
+            </p>
+            <div style="text-align: center; margin: 40px 0;">
+                <img src="diagrama.png" alt="Diagrama del Proceso" style="max-width: 600px; width: 100%; border: 3px solid #d4c4b0; padding: 20px; background: #fdfbf7;">
+            </div>
+        </div>
+
+        <!-- Características Principales -->
+        <div class="section paper-texture">
+            <h2>Características Principales</h2>
+            <div class="decorative-line">❦ ❦ ❦</div>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="icon">🔄</div>
+                    <h3>Bootstrap Avanzado</h3>
+                    <p>Remuestreo con reemplazo en 500+ iteraciones independientes para estimar distribuciones empíricas robustas</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">🌲</div>
+                    <h3>Random Forest</h3>
+                    <p>Ensemble de árboles de decisión que combina múltiples predicciones para mayor estabilidad</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">📊</div>
+                    <h3>Intervalos de Confianza</h3>
+                    <p>Cuantificación de incertidumbre mediante el método percentil al 95% de confianza</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">📈</div>
+                    <h3>Métricas Estadísticas</h3>
+                    <p>Evaluación completa con RMSE, MAE y R² incluyendo distribuciones de variabilidad</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">🎨</div>
+                    <h3>Visualización Avanzada</h3>
+                    <p>Gráficos de distribución de errores, Q-Q plots y análisis de importancia de características</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">💾</div>
+                    <h3>Exportación Completa</h3>
+                    <p>Descarga de predicciones con IC, reportes detallados y visualizaciones en alta resolución</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metodología Timeline -->
+        <div class="section paper-texture">
+            <h2>Metodología del Proceso</h2>
+            <div class="decorative-line">· · · · ·</div>
+            <div class="process-timeline">
+                <div class="timeline-line"></div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-number">1</div>
+                    <div class="timeline-content">
+                        <h3 style="font-family: 'Playfair Display', serif; color: #6b5244; margin-bottom: 10px;">Adquisición de Datos</h3>
+                        <p>Carga y validación del dataset de vinos con verificación de integridad y formato</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-number">2</div>
+                    <div class="timeline-content">
+                        <h3 style="font-family: 'Playfair Display', serif; color: #6b5244; margin-bottom: 10px;">Preprocesamiento</h3>
+                        <p>División estratificada train-test y normalización de características</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-number">3</div>
+                    <div class="timeline-content">
+                        <h3 style="font-family: 'Playfair Display', serif; color: #6b5244; margin-bottom: 10px;">Bootstrap Sampling</h3>
+                        <p>Generación de muestras con reemplazo para cada iteración independiente</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-number">4</div>
+                    <div class="timeline-content">
+                        <h3 style="font-family: 'Playfair Display', serif; color: #6b5244; margin-bottom: 10px;">Entrenamiento RF</h3>
+                        <p>Ajuste de múltiples modelos Random Forest sobre cada muestra bootstrap</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-number">5</div>
+                    <div class="timeline-content">
+                        <h3 style="font-family: 'Playfair Display', serif; color: #6b5244; margin-bottom: 10px;">Predicción con IC</h3>
+                        <p>Generación de predicciones agregadas con intervalos de confianza percentiles</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Métricas -->
+        <div class="section paper-texture">
+            <h2>Métricas de Rendimiento</h2>
+            <div class="decorative-line">❦ ❦ ❦</div>
+            <div class="metrics-grid">
+                <div class="metric-box">
+                    <div class="metric-value">< 0.7</div>
+                    <div class="metric-label">RMSE Objetivo</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-value">> 0.6</div>
+                    <div class="metric-label">R² Score</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-value">95%</div>
+                    <div class="metric-label">Confianza</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-value">500+</div>
+                    <div class="metric-label">Iteraciones</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Galería de Imágenes -->
+        <div class="section paper-texture">
+            <h2>Galería Visual del Proyecto</h2>
+            <div class="decorative-line">· · · · ·</div>
+            <div class="image-gallery">
+                <div class="gallery-frame">
+                    <img src="analisis.png" alt="Análisis de Datos">
+                    <p class="gallery-caption">Análisis Exploratorio de Datos</p>
+                </div>
+                <div class="gallery-frame">
+                    <img src="graficos.png" alt="Visualizaciones">
+                    <p class="gallery-caption">Visualizaciones Estadísticas</p>
+                </div>
+                <div class="gallery-frame">
+                    <img src="resultados.png" alt="Resultados">
+                    <p class="gallery-caption">Resultados y Métricas</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Call to Action -->
+        <div class="section paper-texture" style="text-align: center;">
+            <h2>Comienza tu Análisis</h2>
+            <div class="decorative-line">❦ ❦ ❦</div>
+            <p style="font-size: 1.15em; margin: 30px 0; color: #7a6a5a;">
+                Descarga el código fuente completo y explora la implementación del método Bootstrap
+            </p>
+            <div style="margin-top: 40px;">
+                <a href="#" class="vintage-button">Descargar Proyecto</a>
+                <a href="#" class="vintage-button">Ver Documentación</a>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="paper-texture">
+            <div class="footer-ornament">❦ ❦ ❦</div>
+            
+            <div class="footer-content">
+                <!-- Universidad -->
+                <div class="footer-section">
+                    <h3>Universidad</h3>
+                    <p><strong>Universidad Nacional del Altiplano</strong></p>
+                    <p>Facultad de Ingeniería Estadística e Informática</p>
+                    <p style="margin-top: 20px;"><em>Curso:</em> Estadística Computacional</p>
+                    <p><em>Semestre:</em> 2024-II</p>
+                    <p><em>Ubicación:</em> Puno, Perú</p>
+                </div>
+
+                <!-- Equipo -->
+                <div class="footer-section">
+                    <h3>Equipo de Desarrollo</h3>
+                    <div class="team-member">
+                        <p><strong>Antonio V. Apaza</strong></p>
+                        <p style="font-size: 0.9em; color: #b8a894;">Rol: Análisis de Datos & Estadística</p>
+                    </div>
+                    <div class="team-member">
+                        <p><strong>Patricia arhuata</strong></p>
+                        <p style="font-size: 0.9em; color: #b8a894;">Rol: Machine Learning & Modelado</p>
+                    </div>
+                    <div class="team-member">
+                        <p><strong>Luis David Ramos</strong></p>
+                        <p style="font-size: 0.9em; color: #b8a894;">Rol: Desarrollo Web & Visualización</p>
+                    </div>
+                </div>
+
+                <!-- Contacto -->
+                <div class="footer-section">
+                    <h3>Contacto</h3>
+                    <div class="contact-item">
+                        <span class="contact-icon">📧</span>
+                        <a href="mailto:73315982@est.unap.edu.pe">antonio@est.unap.edu.pe</a>
+                    </div>
+                    <div class="contact-item">
+                        <span class="contact-icon">📧</span>
+                        <a href="mailto:patricia@est.unap.edu.pe">patricia@est.unap.edu.pe</a>
+                    </div>
+                    <div class="contact-item">
+                        <span class="contact-icon">📧</span>
+                        <a href="mailto:david@est.unap.edu.pe">david@est.unap.edu.pe</a>
+                    </div>
+                    <div class="contact-item">
+                        <span class="contact-icon">📱</span>
+                        <a href="https://wa.me/51918217578" target="_blank">WhatsApp: +51 918217578</a>
+                    </div>
+                    <div class="contact-item">
+                        <span class="contact-icon">📱</span>
+                        <a href="https://wa.me/5902912958" target="_blank">WhatsApp: +51 902912958</a>
+                    </div>
+                    <div class="contact-item">
+                        <span class="contact-icon">📱</span>
+                        <a href="https://wa.me/51930934394" target="_blank">WhatsApp: +51 930934394</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-ornament">❦ ❦ ❦</div>
+
+            <div class="footer-bottom">
+                <p style="font-family: 'Playfair Display', serif; font-size: 1.1em; margin-bottom: 15px;">
+                    <strong>Wine Quality Predictor</strong> — Bootstrap & Random Forest
+                </p>
+                <p>© 2024 Universidad Nacional del Altiplano | Puno, Perú</p>
+                <p style="margin-top: 12px;">Proyecto Final de Estadística Computacional</p>
+                <p style="margin-top: 10px; font-style: italic; font-size: 0.9em;">
+                    Desarrollado con dedicación por estudiantes de Ingeniería Estadística e Informática
+                </p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Animación suave al scroll
+        document.addEventListener('DOMContentLoaded', function() {
+            const sections = document.querySelectorAll('.section');
+            
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '0';
+                        entry.target.style.transform = 'translateY(30px)';
+                        setTimeout(() => {
+                            entry.target.style.transition = 'all 0.8s ease';
+                            entry.target.style.opacity = '1';
+                            entry.target.style.transform = 'translateY(0)';
+                        }, 100);
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+
+            // Smooth scroll para enlaces
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
